@@ -1,0 +1,35 @@
+openapi: 3.0.3
+
+info:
+  title: Notification Service
+  description: Notification Management API
+  version: 1.0.0
+
+paths:
+  /notifications:
+    get:
+      summary: Retrieve a list of notifications for the authenticated user
+      responses:
+        "200":
+          description: List of notifications
+
+    post:
+      summary: Create a new notification
+      responses:
+        "201":
+          description: Notification created successfully
+
+  /notifications/{id}:
+    get:
+      summary: Retrieve a selected notification
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification data
+        "404":
+          description: Notification not found
