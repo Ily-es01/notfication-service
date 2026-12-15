@@ -20,6 +20,11 @@ import java.time.Instant;
 @Builder
 public class EvenementTraite {
 
+
+
+    public EvenementTraite(String eventId) {
+        this.eventId = eventId;
+    }
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
