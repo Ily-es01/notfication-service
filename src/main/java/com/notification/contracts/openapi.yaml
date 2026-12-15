@@ -7,6 +7,16 @@ info:
     Chaque utilisateur consulte uniquement ses propres notifications ;
     la scolarité consulte les e-mails en échec.
     Tous les appels passent par la Gateway (http://localhost:8080).
+
+    Authentification : chaque appel porte l'en-tête
+    `Authorization: Bearer <jeton JWT Keycloak>`. Le service revalide le jeton ;
+    le champ sub du jeton identifie le destinataire des notifications.
+
+    Notifications en direct (WebSocket STOMP, hors OpenAPI) :
+    - point de connexion : /ws ;
+    - le jeton JWT est vérifié à la connexion (en-tête STOMP Authorization du CONNECT) ;
+    - chaque utilisateur s'abonne à sa file personnelle /user/queue/notifications ;
+    - le message reçu a la forme du schéma Notification ci-dessous.
   version: 1.0.0
 
 servers:
@@ -14,6 +24,9 @@ servers:
     description: Via l'API Gateway (usage normal)
   - url: http://localhost:8087
     description: Service seul (développement)
+
+security:
+  - bearerAuth: []
 
 tags:
   - name: Mes notifications
@@ -45,6 +58,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PageNotification'
+        '401':
+          $ref: '#/components/responses/NonAuthentifie'
 
   /api/notifications/moi/compteur:
     get:
@@ -58,6 +73,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Compteur'
+        '401':
+          $ref: '#/components/responses/NonAuthentifie'
 
   /api/notifications/{id}/lue:
     patch:
@@ -76,6 +93,12 @@ paths:
       responses:
         '204':
           description: Notification marquée comme lue
+        '401':
+          $ref: '#/components/responses/NonAuthentifie'
+        '403':
+          $ref: '#/components/responses/Interdit'
+        '404':
+          $ref: '#/components/responses/Introuvable'
 
   /api/notifications/moi/toutes-lues:
     patch:
@@ -85,6 +108,8 @@ paths:
       responses:
         '204':
           description: Toutes les notifications de l'utilisateur sont marquées comme lues
+        '401':
+          $ref: '#/components/responses/NonAuthentifie'
 
   /api/notifications/moi/preferences:
     put:
@@ -104,6 +129,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Preferences'
+        '400':
+          $ref: '#/components/responses/RequeteInvalide'
+        '401':
+          $ref: '#/components/responses/NonAuthentifie'
 
   /api/notifications/echecs:
     get:
@@ -121,8 +150,73 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PageNotificationEchec'
+        '401':
+          $ref: '#/components/responses/NonAuthentifie'
+        '403':
+          $ref: '#/components/responses/Interdit'
 
 components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Jeton d'accès Keycloak (realm eniad), transmis par la Gateway
+
+  responses:
+    RequeteInvalide:
+      description: Requête invalide (champ manquant ou mal formé)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: https://gestion.eniad/erreurs/requete-invalide
+            title: Requête invalide
+            status: 400
+            detail: Le champ emailActif est obligatoire.
+            instance: /api/notifications/moi/preferences
+            code: REQUETE_INVALIDE
+    NonAuthentifie:
+      description: Jeton absent, expiré ou invalide
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: https://gestion.eniad/erreurs/non-authentifie
+            title: Non authentifié
+            status: 401
+            detail: Le jeton d'accès est absent ou expiré.
+            instance: /api/notifications/moi
+            code: NON_AUTHENTIFIE
+    Interdit:
+      description: Accès refusé (notification d'un autre utilisateur, ou rôle insuffisant)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: https://gestion.eniad/erreurs/acces-refuse
+            title: Accès refusé
+            status: 403
+            detail: Cette notification appartient à un autre utilisateur.
+            instance: /api/notifications/31/lue
+            code: ACCES_REFUSE
+    Introuvable:
+      description: Notification inexistante
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: https://gestion.eniad/erreurs/notification-introuvable
+            title: Notification introuvable
+            status: 404
+            detail: Aucune notification avec l'identifiant 999.
+            instance: /api/notifications/999/lue
+            code: NOTIFICATION_INTROUVABLE
 
   parameters:
     Page:
@@ -146,6 +240,32 @@ components:
         default: 20
 
   schemas:
+
+    ProblemDetail:
+      type: object
+      description: Format d'erreur commun à tous les services (RFC 7807, conventions communes section 4)
+      required: [title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+          example: https://gestion.eniad/erreurs/acces-refuse
+        title:
+          type: string
+          example: Accès refusé
+        status:
+          type: integer
+          example: 403
+        detail:
+          type: string
+          example: Cette notification appartient à un autre utilisateur.
+        instance:
+          type: string
+          example: /api/notifications/31/lue
+        code:
+          type: string
+          description: Code d'erreur stable, utilisable par le front-end
+          example: ACCES_REFUSE
 
     Canal:
       type: string
