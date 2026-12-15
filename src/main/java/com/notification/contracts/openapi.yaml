@@ -1,35 +1,292 @@
 openapi: 3.0.3
 
 info:
-  title: Notification Service
-  description: Notification Management API
+  title: notification-service
+  description: |
+    E-mails et notifications dans l'application Gestion ENIAD.
+    Chaque utilisateur consulte uniquement ses propres notifications ;
+    la scolarité consulte les e-mails en échec.
+    Tous les appels passent par la Gateway (http://localhost:8080).
   version: 1.0.0
 
+servers:
+  - url: http://localhost:8080
+    description: Via l'API Gateway (usage normal)
+  - url: http://localhost:8087
+    description: Service seul (développement)
+
+tags:
+  - name: Mes notifications
+    description: Consultation par l'utilisateur connecté
+  - name: Scolarité
+    description: Suivi des e-mails en échec
+
 paths:
-  /notifications:
-    get:
-      summary: Retrieve a list of notifications for the authenticated user
-      responses:
-        "200":
-          description: List of notifications
 
-    post:
-      summary: Create a new notification
-      responses:
-        "201":
-          description: Notification created successfully
-
-  /notifications/{id}:
+  /api/notifications/moi:
     get:
-      summary: Retrieve a selected notification
+      tags: [Mes notifications]
+      operationId: mesNotifications
+      summary: Mes notifications, les plus récentes d'abord
+      parameters:
+        - name: nonLues
+          in: query
+          required: false
+          description: true pour ne recevoir que les notifications non lues
+          schema:
+            type: boolean
+            default: false
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Une page de notifications de l'utilisateur connecté
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageNotification'
+
+  /api/notifications/moi/compteur:
+    get:
+      tags: [Mes notifications]
+      operationId: compteurNonLues
+      summary: Nombre de notifications non lues (pastille du menu)
+      responses:
+        '200':
+          description: Le nombre de notifications non lues
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Compteur'
+
+  /api/notifications/{id}/lue:
+    patch:
+      tags: [Mes notifications]
+      operationId: marquerLue
+      summary: Marquer une de mes notifications comme lue
+      description: Réservé au destinataire de la notification.
       parameters:
         - name: id
           in: path
           required: true
+          description: Identifiant de la notification
           schema:
             type: integer
+            format: int64
       responses:
-        "200":
-          description: Notification data
-        "404":
-          description: Notification not found
+        '204':
+          description: Notification marquée comme lue
+
+  /api/notifications/moi/toutes-lues:
+    patch:
+      tags: [Mes notifications]
+      operationId: marquerToutesLues
+      summary: Marquer toutes mes notifications comme lues
+      responses:
+        '204':
+          description: Toutes les notifications de l'utilisateur sont marquées comme lues
+
+  /api/notifications/moi/preferences:
+    put:
+      tags: [Mes notifications]
+      operationId: modifierPreferences
+      summary: Activer ou couper les e-mails
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preferences'
+      responses:
+        '200':
+          description: Préférences enregistrées
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+
+  /api/notifications/echecs:
+    get:
+      tags: [Scolarité]
+      operationId: emailsEnEchec
+      summary: E-mails en échec après 3 nouvelles tentatives
+      description: Réservé au rôle SCOLARITE.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Une page d'e-mails dont le statut d'envoi est ECHEC
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageNotificationEchec'
+
+components:
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Numéro de page, à partir de 0
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      description: Nombre d'éléments par page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+
+    Canal:
+      type: string
+      enum: [EMAIL, IN_APP]
+
+    StatutEnvoi:
+      type: string
+      enum: [EN_ATTENTE, ENVOYEE, ECHEC]
+
+    Notification:
+      type: object
+      description: Une notification telle que l'utilisateur la voit
+      required: [id, type, titre, message, lue, dateCreation]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 31
+        type:
+          type: string
+          description: Nom de l'événement à l'origine de la notification
+          example: ResultatsPublies
+        titre:
+          type: string
+          example: Vos notes sont disponibles
+        message:
+          type: string
+          example: Les résultats provisoires du S2 sont publiés. Réclamations possibles jusqu'au 25/06/2026 à 13 h 08.
+        lien:
+          type: string
+          nullable: true
+          description: Page de l'application à ouvrir au clic
+          example: /etudiant/notes
+        lue:
+          type: boolean
+          example: false
+        dateCreation:
+          type: string
+          format: date-time
+          example: '2026-06-23T14:05:00Z'
+
+    NotificationEchec:
+      type: object
+      description: Un e-mail que le service n'a pas réussi à envoyer
+      required: [id, destinataireId, destinataireEmail, type, titre, dateCreation, tentatives, statutEnvoi]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 57
+        destinataireId:
+          type: string
+          description: Identifiant Keycloak (sub) du destinataire
+          example: 8b1f0c2e-3c4d-4e5f-9a0b-1c2d3e4f5a6b
+        destinataireEmail:
+          type: string
+          format: email
+          example: etudiant@exemple.ma
+        canal:
+          $ref: '#/components/schemas/Canal'
+        type:
+          type: string
+          example: ReclamationAcceptee
+        titre:
+          type: string
+          example: Réclamation acceptée
+        dateCreation:
+          type: string
+          format: date-time
+          example: '2026-06-26T16:40:00Z'
+        dateEnvoi:
+          type: string
+          format: date-time
+          nullable: true
+          description: Date de la dernière tentative
+          example: '2026-06-26T16:56:00Z'
+        tentatives:
+          type: integer
+          minimum: 0
+          example: 4
+        statutEnvoi:
+          $ref: '#/components/schemas/StatutEnvoi'
+
+    PageNotification:
+      description: Page Spring Data de notifications (conventions communes, section 4)
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/Notification'
+
+    PageNotificationEchec:
+      description: Page Spring Data d'e-mails en échec
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/NotificationEchec'
+
+    PageInfo:
+      type: object
+      description: Champs de pagination communs à toutes les pages
+      required: [totalElements, totalPages, number, size]
+      properties:
+        totalElements:
+          type: integer
+          format: int64
+          example: 4
+        totalPages:
+          type: integer
+          example: 1
+        number:
+          type: integer
+          description: Numéro de la page renvoyée, à partir de 0
+          example: 0
+        size:
+          type: integer
+          example: 20
+
+    Compteur:
+      type: object
+      required: [nonLues]
+      properties:
+        nonLues:
+          type: integer
+          minimum: 0
+          example: 3
+
+    Preferences:
+      type: object
+      required: [emailActif]
+      properties:
+        emailActif:
+          type: boolean
+          description: false pour ne plus recevoir d'e-mails (les notifications dans l'application restent actives)
+          example: true
