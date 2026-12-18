@@ -1,6 +1,7 @@
 package com.notification.notification.repository;
 
 import com.notification.notification.entity.Notification;
+import com.notification.notification.enums.StatutEnvoi;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,4 +24,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Modifying(clearAutomatically = true)
     @Query("update Notification n set n.lue = true where n.destinataireId = :destinataireId and n.lue = false")
     int marquerToutesLues(@Param("destinataireId") String destinataireId);
+
+    /** GET /echecs : les e-mails dans un statut donné (ECHEC), les plus récents d'abord. */
+    Page<Notification> findByStatutEnvoiOrderByDateCreationDesc(StatutEnvoi statutEnvoi, Pageable pageable);
 }

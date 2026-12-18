@@ -5,9 +5,11 @@ import com.notification.common.exception.NotificationIntrouvableException;
 import com.notification.common.response.PageDto;
 import com.notification.notification.dto.CompteurDto;
 import com.notification.notification.dto.NotificationDto;
+import com.notification.notification.dto.NotificationEchecDto;
 import com.notification.notification.dto.PreferencesDto;
 import com.notification.notification.entity.Notification;
 import com.notification.notification.entity.PreferenceNotification;
+import com.notification.notification.enums.StatutEnvoi;
 import com.notification.notification.mapper.NotificationMapper;
 import com.notification.notification.repository.NotificationRepository;
 import com.notification.notification.repository.PreferenceNotificationRepository;
@@ -69,6 +71,13 @@ public class NotificationService {
         preference.setEmailActif(preferences.emailActif());
         preferenceRepository.save(preference);
         return new PreferencesDto(preference.isEmailActif());
+    }
+
+    /** GET /echecs : les e-mails dont l'envoi a définitivement échoué (le contrôle du rôle est fait par le contrôleur). */
+    public PageDto<NotificationEchecDto> emailsEnEchec(int page, int size) {
+        Page<Notification> resultat = notificationRepository
+                .findByStatutEnvoiOrderByDateCreationDesc(StatutEnvoi.ECHEC, pagination(page, size));
+        return PageDto.de(resultat.map(mapper::versEchecDto));
     }
 
     /** page négative → 0 ; taille absente ou invalide → 20 ; au plus 100. */

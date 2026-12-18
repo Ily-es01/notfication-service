@@ -1,8 +1,10 @@
 package com.notification.notification.controller;
 
+import com.notification.common.exception.AccesRefuseException;
 import com.notification.common.response.PageDto;
 import com.notification.notification.dto.CompteurDto;
 import com.notification.notification.dto.NotificationDto;
+import com.notification.notification.dto.NotificationEchecDto;
 import com.notification.notification.dto.PreferencesDto;
 import com.notification.notification.service.NotificationService;
 import com.notification.security.UtilisateurCourant;
@@ -23,6 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/notifications")
 @RequiredArgsConstructor
 public class NotificationController {
+
+    private static final String ROLE_SCOLARITE = "SCOLARITE";
 
     private final NotificationService service;
     private final UtilisateurCourant utilisateur;
@@ -60,5 +64,17 @@ public class NotificationController {
     @PutMapping("/moi/preferences")
     public PreferencesDto modifierPreferences(@Valid @RequestBody PreferencesDto preferences) {
         return service.modifierPreferences(utilisateur.id(), preferences);
+    }
+
+    /** GET /api/notifications/echecs?page=&size= : réservé à la scolarité. */
+    @GetMapping("/echecs")
+    public PageDto<NotificationEchecDto> emailsEnEchec(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        utilisateur.id(); // 401 si personne n'est connecté
+        if (!utilisateur.aLeRole(ROLE_SCOLARITE)) {
+            throw new AccesRefuseException("Cette liste est réservée au rôle SCOLARITE.");
+        }
+        return service.emailsEnEchec(page, size);
     }
 }
