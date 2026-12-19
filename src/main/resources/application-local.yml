@@ -24,3 +24,9 @@ management:
 logging:
   level:
     com.notification: DEBUG
+
+clients:
+  inscription:
+    url: http://localhost:8089
+  referentiel:
+    url: http://localhost:8089
