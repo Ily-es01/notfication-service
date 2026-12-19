@@ -1,6 +1,5 @@
 package com.notification.security;
 
-import org.springframework.context.annotation.Primary;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
@@ -9,11 +8,10 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
 /**
- * Vraie implémentation de UtilisateurCourant, à partir du JWT Keycloak.
- * @Primary : elle est choisie à la place de UtilisateurCourantProvisoire.
+ * Implémentation de UtilisateurCourant à partir du JWT Keycloak :
+ * id() renvoie le "sub" du jeton, aLeRole() lit les rôles du realm.
  */
 @Component
-@Primary
 public class UtilisateurCourantJwt implements UtilisateurCourant {
 
     @Override
