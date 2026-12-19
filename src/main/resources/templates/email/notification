@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${titre}">Notification</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f3f4f6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f3f4f6;padding:24px 0;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+                   style="width:100%;max-width:600px;background-color:#ffffff;border-radius:8px;">
+
+                <tr th:replace="~{email/fragments :: entete}"></tr>
+
+                <tr>
+                    <td style="padding:32px;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
+                        <h1 style="margin:0 0 16px 0;font-size:22px;line-height:1.3;color:#111827;"
+                            th:text="${titre}">Titre</h1>
+                        <p style="margin:0 0 28px 0;font-size:16px;line-height:1.6;"
+                           th:text="${message}">Message</p>
+
+                        <table role="presentation" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td style="background-color:#1d4ed8;border-radius:6px;">
+                                    <a href="#" th:href="${lien}"
+                                       style="display:inline-block;padding:12px 28px;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none;">Ouvrir l'application</a>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <p style="margin:28px 0 0 0;font-size:13px;line-height:1.5;color:#6b7280;">
+                            Pour votre sécurité, les informations détaillées ne sont pas envoyées par e-mail :
+                            connectez-vous à l'application pour les consulter.
+                        </p>
+                        <p style="margin:12px 0 0 0;font-size:12px;line-height:1.5;color:#9ca3af;">
+                            Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br/>
+                            <span th:text="${lien}">http://localhost:4200/notes</span>
+                        </p>
+                    </td>
+                </tr>
+
+                <tr th:replace="~{email/fragments :: pied}"></tr>
+
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>
