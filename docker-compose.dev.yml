@@ -14,3 +14,10 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+  # Serveur SMTP de développement (B6) : capture tous les e-mails envoyés
+  # SMTP sur le port 1025, interface web sur http://localhost:8025
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: mailhog
+    ports: ["1025:1025", "8025:8025"]
