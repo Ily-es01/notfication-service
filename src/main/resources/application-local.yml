@@ -1,0 +1,26 @@
+# Profil "local" : lancer le service sur son poste, sans Eureka ni Config Server.
+# Lancement : .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+# Prérequis : MySQL sur localhost:3306 ; Kafka et MailHog via docker-compose.dev.yml.
+
+eureka:
+  client:
+    enabled: false          # pas d'annuaire Eureka sur le poste
+
+spring:
+  datasource:
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  kafka:
+    bootstrap-servers: localhost:9092
+  mail:
+    host: localhost
+    port: 1025
+
+management:
+  endpoint:
+    health:
+      show-details: always  # détail des composants (base, disque...) pour déboguer
+
+logging:
+  level:
+    com.notification: DEBUG
