@@ -50,8 +50,16 @@ public class EmailService {
     public void envoyer(String destinataire, MessageNotification message, Map<String, String> parametres) {
         String titre = message.titre();
         String texte = message.message(parametres == null ? Map.of() : parametres);
-        String lien = lienComplet(message.lien());
+        envoyerNotification(destinataire, titre, texte, message.lien());
+    }
 
+    /**
+     * Prépare et envoie un e-mail à partir d'une notification déjà persistée (utilisé par le pipeline et la relance A6).
+     *
+     * @throws EnvoiEmailException si le serveur SMTP ne répond pas
+     */
+    public void envoyerNotification(String destinataire, String titre, String texte, String lienRelatif) {
+        String lien = lienComplet(lienRelatif == null ? "" : lienRelatif);
         envoyer(new EmailDto(destinataire, titre,
                 modeles.rendre(titre, texte, lien),
                 versTexte(titre, texte, lien)));
