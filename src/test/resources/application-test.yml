@@ -1,0 +1,53 @@
+# Profil "test" : tests automatisés sans MySQL, Kafka externe, Eureka ni Keycloak.
+spring:
+  config:
+    import: ""
+  datasource:
+    url: jdbc:h2:mem:notification_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: false
+  kafka:
+    consumer:
+      auto-offset-reset: earliest
+      group-id: notification-service-test
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  mail:
+    host: localhost
+    port: 3025
+    properties:
+      mail:
+        smtp:
+          connectiontimeout: 1000
+          timeout: 1000
+          writetimeout: 1000
+  cloud:
+    config:
+      enabled: false
+
+eureka:
+  client:
+    enabled: false
+
+notification:
+  feign:
+    auth:
+      enabled: false
+  retry:
+    delais-minutes: 1,5,15
+    # Désactivé automatiquement en test : le scheduler est déclenché explicitement dans les tests A7.
+    intervalle-ms: 3600000
+    taille-lot: 50
+  mail:
+    from: no-reply@eniad.test
+    app-url: http://localhost:4200
