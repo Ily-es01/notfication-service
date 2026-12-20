@@ -301,40 +301,4 @@ src/
 
 Source de planification : [Feuille de suivi Google Sheets (`Tâches` / `Résumé`)](https://docs.google.com/spreadsheets/d/1-Ivm4CD9TQRymfn2RboFVsKfVCc6za2u6YtCW1V0QvU/edit?gid=55549425#gid=55549425).
 
-### Tableau des tâches (14 tâches — 59 points)
 
-| Réf | Personne | Tâche | Points | Période | Statut (Feuille) | État sur `main` | Détail |
-|---|---|---|---:|---|---|---|---|
-| **A1** | Personne A | Entités et migrations Flyway | 3 | Jusqu'au 16 déc. | Terminé | ✅ Fait | `Notification`, `PreferenceNotification` et `EvenementTraite` (`eventId` unique). |
-| **A2** | Personne A | Consommateurs Kafka idempotents | 5 | Séance du 21 déc. | En cours | ✅ Fait | Enveloppe commune ; un `eventId` déjà traité est ignoré ; 9 topics et 9 handlers câblés. |
-| **A3** | Personne A | Correspondance des 9 événements vers les messages | 5 | Séance du 21 déc. | À faire | ✅ Fait | Destinataire, canal, titre et lien selon la section 3 de la fiche (`MessageNotification`). |
-| **A4** | Personne A | Clients Feign et Resilience4j | 5 | 22–26 déc. | À faire | ✅ Fait | `inscription` et `referentiel` pour les e-mails et identifiants manquants ; URL directes pour WireMock. |
-| **A5** | Personne A | E-mails HTML avec Thymeleaf | 5 | Séance du 21 déc. | À faire | ✅ Fait | En français, via `JavaMailSender` vers MailHog. Aucune note dans le texte, seulement un lien vers l'application. |
-| **A6** | Personne A | Nouvelles tentatives et statut `ECHEC` | 5 | 22–26 déc. | À faire | ✅ Fait | Tentatives à 1, 5 et 15 min (`@Scheduled`), puis `ECHEC`, sans bloquer les autres notifications (Flyway `V4`). |
-| **A7** | Personne A | Tests du pipeline | 5 | 22–26 déc. | À faire | ✅ Fait | Doublon = 1 notification ; SMTP arrêté = `ECHEC` (`@EmbeddedKafka`, `GreenMail`, H2). |
-| **B1** | Personne B | Contrat `openapi.yaml` corrigé | 2 | Jusqu'au 16 déc. | À faire | ✅ Fait | Préfixe `/api/notifications` et les 6 endpoints de la fiche pour l'équipe front-end. |
-| **B2** | Personne B | Sécurité OAuth2 et JWT Keycloak | 5 | Séance du 21 déc. | À faire | ✅ Fait | Le `sub` Keycloak devient `destinataireId` ; lire la notification d'un autre donne `403`. |
-| **B3** | Personne B | API REST de consultation | 5 | Séance du 21 déc. | À faire | ✅ Fait | `GET /moi` (`page`, `nonLues`), `GET /moi/compteur`, `PATCH /{id}/lue`, `PATCH /moi/toutes-lues`, `PUT /moi/preferences`. |
-| **B4** | Personne B | Endpoint `/echecs` et erreurs `ProblemDetail` | 3 | Séance du 21 déc. | À faire | ✅ Fait | Réservé au rôle `SCOLARITE`, réponses RFC 7807. |
-| **B5** | Personne B | WebSocket STOMP | 5 | Séance du 21 déc. | À faire | ✅ Fait | `/ws`, JWT vérifié à la connexion (`CONNECT`), envoi sur `/user/queue/notifications`. |
-| **B6** | Personne B | Conditionnement du service | 3 | 22–26 déc. | À faire | ✅ Fait | `Dockerfile`, `application-local.yml`, `/actuator/health`, Eureka et Config Server, MailHog dans `docker-compose.dev.yml`. |
-| **B7** | Personne B | Tests API et WebSocket | 3 | 22–26 déc. | À faire | ✅ Fait | Tests REST/sécurité (`401`/`403`) et tests WebSocket STOMP. |
-
-### Charge par personne
-
-| Personne | Tâches | Points totaux | État dans le code (`main`) |
-|---|---:|---:|---|
-| Personne A | 7 | 33 | 7/7 implémentées et testées (33/33 pts) |
-| Personne B | 7 | 26 | 7/7 implémentées et testées (26/26 pts) |
-| **Total** | **14** | **59** | **14/14 implémentées et testées (59/59 pts)** |
-
-> **Pense-bête :** pensez à mettre à jour la colonne `Statut` dans le Google Sheets pour passer les tâches livrées à `Terminé`.
-
-### Jalons
-
-| Jalon | Échéance |
-|---|---|
-| Entités (`A1`) et contrat `openapi.yaml` (`B1`) fusionnés | 16 déc. |
-| Séance Sprint 2 : API, e-mails et WebSocket démontrables | Semaine du 21 déc. |
-| Tag `sprint-3` si `develop` démarre avec Docker | 26 déc. |
-| Gel du code | 27 déc., 23 h 59 |
