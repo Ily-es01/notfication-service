@@ -69,6 +69,14 @@ public class Notification {
     @Column(nullable = false)
     private int tentatives = 0;
 
+    /** Date de la prochaine tentative d'envoi (null si envoyé, en échec définitif ou immédiat). */
+    @Column(name = "prochaine_tentative")
+    private Instant prochaineTentative;
+
+    /** Message court de la dernière erreur d'envoi (utile pour le suivi scolarité). */
+    @Column(name = "derniere_erreur", length = 500)
+    private String derniereErreur;
+
     @PrePersist
     void avantCreation() {
         if (dateCreation == null) {
