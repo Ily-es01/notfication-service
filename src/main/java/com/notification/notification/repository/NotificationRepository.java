@@ -1,6 +1,7 @@
 package com.notification.notification.repository;
 
 import com.notification.notification.entity.Notification;
+import com.notification.notification.enums.Canal;
 import com.notification.notification.enums.StatutEnvoi;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -8,6 +9,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import java.time.Instant;
+import java.util.List;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
@@ -27,4 +31,11 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     /** GET /echecs : les e-mails dans un statut donné (ECHEC), les plus récents d'abord. */
     Page<Notification> findByStatutEnvoiOrderByDateCreationDesc(StatutEnvoi statutEnvoi, Pageable pageable);
+
+    /** Relance planifiée (A6) : notifications d'un canal en attente et arrivées à échéance, les plus anciennes d'abord. */
+    List<Notification> findByCanalAndStatutEnvoiAndProchaineTentativeLessThanEqualOrderByProchaineTentativeAsc(
+            Canal canal,
+            StatutEnvoi statutEnvoi,
+            Instant maintenant,
+            Pageable pageable);
 }
