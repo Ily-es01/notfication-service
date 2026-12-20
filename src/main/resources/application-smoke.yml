@@ -1,0 +1,28 @@
+# Profil "smoke" : utilisé UNIQUEMENT par SmokeTestRunner (test de fumée de la base de données).
+# Lancement : voir scripts/run-smoke.sh ou scripts/run-smoke.ps1 (mode "db").
+# Le journal est écrit dans un fichier texte plutôt que dans le terminal.
+
+server:
+  port: 0                       # port libre au hasard : ne gêne jamais un service déjà lancé
+
+eureka:
+  client:
+    enabled: false              # pas d'annuaire Eureka pour un test de fumée
+
+spring:
+  kafka:
+    listener:
+      auto-startup: false       # pas de broker Kafka nécessaire
+  datasource:
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:smoke}
+
+logging:
+  file:
+    name: smoke-reports/smoke-db.txt
+  charset:
+    file: UTF-8
+  level:
+    root: WARN
+    com.notification: INFO      # affiche les lignes [OK] / [ECHEC] de SmokeTestRunner
+    org.flywaydb: INFO          # montre les migrations V1, V2, V3 appliquées
