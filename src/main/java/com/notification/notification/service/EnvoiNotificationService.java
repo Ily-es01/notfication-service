@@ -7,9 +7,11 @@ import com.notification.notification.enums.Canal;
 import com.notification.notification.enums.StatutEnvoi;
 import com.notification.notification.repository.NotificationRepository;
 import com.notification.websocket.service.NotificationPushService;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
@@ -22,7 +24,6 @@ import java.util.Optional;
  * ni les autres notifications.
  */
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class EnvoiNotificationService {
 
@@ -32,6 +33,38 @@ public class EnvoiNotificationService {
     private final PolitiqueRelance politiqueRelance;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
+
+    @Autowired
+    public EnvoiNotificationService(NotificationRepository notificationRepository,
+                                    EmailService emailService,
+                                    NotificationPushService pushService,
+                                    PolitiqueRelance politiqueRelance,
+                                    PlatformTransactionManager transactionManager,
+                                    Clock clock) {
+        this(notificationRepository, emailService, pushService, politiqueRelance,
+                nouvelleTransactionTemplate(transactionManager), clock);
+    }
+
+    EnvoiNotificationService(NotificationRepository notificationRepository,
+                             EmailService emailService,
+                             NotificationPushService pushService,
+                             PolitiqueRelance politiqueRelance,
+                             TransactionTemplate transactionTemplate,
+                             Clock clock) {
+        this.notificationRepository = notificationRepository;
+        this.emailService = emailService;
+        this.pushService = pushService;
+        this.politiqueRelance = politiqueRelance;
+        this.transactionTemplate = transactionTemplate;
+        this.clock = clock;
+    }
+
+    private static TransactionTemplate nouvelleTransactionTemplate(PlatformTransactionManager transactionManager) {
+        TransactionTemplate template = new TransactionTemplate(transactionManager);
+        // Indispensable : appelé depuis afterCommit(), PROPAGATION_REQUIRED rejoindrait la transaction déjà terminée.
+        template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        return template;
+    }
 
     /**
      * Envoie une notification selon son canal sans jamais propager l'erreur vers les autres notifications.
